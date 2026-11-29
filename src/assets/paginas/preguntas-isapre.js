@@ -32,6 +32,19 @@
       'Prefiere respuesta por: ' + canal + '\n' +
       'Contacto (' + canal + '): ' + contacto;
 
+    /* Guarda la pregunta en la planilla de Drive y avisa (api/aviso.js), aunque no envíe el WhatsApp. */
+    try {
+      var esCorreo = canal === 'Correo';
+      fetch('/api/aviso', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({
+          origen: 'Preguntas Isapre', nombre: nombre,
+          telefono: esCorreo ? '' : contacto, email: esCorreo ? contacto : '',
+          datos: [['Mensaje', pregunta], ['Responder por', canal], ['Contacto', contacto]]
+        })
+      }).catch(function () {});
+    } catch (err) { /* nunca romper el formulario */ }
+
     window.open('https://wa.me/56948627767?text=' + encodeURIComponent(texto), '_blank', 'noopener');
   });
 })();
